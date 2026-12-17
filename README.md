@@ -1,4 +1,4 @@
-#Medical-Chatbot
+# Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS
 
 # How to run?
 ### STEPS:
