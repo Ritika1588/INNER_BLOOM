@@ -1,130 +1,48 @@
-# Medical-Chatbot-with-LLMs-LangChain-Pinecone-AWS
+# Inner Bloom — Full-Stack AI Medical Chatbot
 
-# How to run?
-### STEPS:
+Inner Bloom is a full-stack AI-powered medical chatbot designed to provide accurate, context-grounded answers instead of generic LLM responses. It combines a **Next.js / MERN** web application for the user interface, authentication, and chat history with a **Python Flask** microservice running a **RAG (Retrieval-Augmented Generation)** pipeline powered by **LangChain, OpenAI GPT, and Pinecone**.
 
-Clone the repository
+---
+
+## Architecture Overview
+
+The project is structured as two separate services that communicate over a REST API:
+
+| Layer | Tech Stack | Responsibility |
+| :--- | :--- | :--- |
+| **Frontend (UI)** | Next.js (React.js), Tailwind CSS | Chat interface, login page, and rendering AI responses |
+| **App Backend & Auth** | Node.js, Next.js API Routes, NextAuth.js | Session management, user authentication, and forwarding prompts to the AI service |
+| **App Database** | MongoDB (MongoDB Atlas) | Stores user accounts, sessions, and chat history |
+| **AI Microservice** | Python, Flask | Exposes a REST endpoint to run the RAG pipeline and return JSON responses |
+| **RAG / AI Pipeline** | LangChain, OpenAI GPT | Combines retrieved medical context with user queries to generate grounded answers |
+| **Vector Database** | Pinecone | Stores 500+ embedded document chunks for top-3 semantic similarity search |
+
+---
+
+## How It Works (Request Flow)
+
+1. A logged-in user enters a medical question in the **Next.js** chat interface.
+2. The **Next.js / Node.js** backend verifies the user's session via **NextAuth.js** (backed by **MongoDB**).
+3. The Node.js backend sends an HTTP `POST` request with the query (JSON) to the **Python Flask** service.
+4. **Flask** passes the query to **LangChain**, which embeds the question and runs a **top-3 similarity search** in **Pinecone** (across 500+ document chunks).
+5. LangChain injects the retrieved chunks and the user's question into a prompt template and calls **OpenAI GPT**.
+6. **Flask** returns the generated answer as JSON.
+7. The **Node.js** backend saves the conversation in **MongoDB** and sends the answer back to the UI.
+
+---
+
+## Local Setup & How to Run
+
+### Prerequisites
+- **Python 3.10+** (with Conda recommended)
+- **Node.js** (v18+ recommended)
+- API keys for **OpenAI** and **Pinecone**
+- A **MongoDB** connection string (local or MongoDB Atlas)
+
+---
+
+### 1. Clone the Repository
 
 ```bash
-git clonehttps://github.com/entbappy/Build-a-Complete-Medical-Chatbot-with-LLMs-LangChain-Pinecone-Flask-AWS.git
-```
-### STEP 01- Create a conda environment after opening the repository
-
-```bash
-conda create -n medibot python=3.10 -y
-```
-
-```bash
-conda activate medibot
-```
-
-
-### STEP 02- install the requirements
-```bash
-pip install -r requirements.txt
-```
-
-
-### Create a `.env` file in the root directory and add your Pinecone & openai credentials as follows:
-
-```ini
-PINECONE_API_KEY = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-OPENAI_API_KEY = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-```
-
-
-```bash
-# run the following command to store embeddings to pinecone
-python store_index.py
-```
-
-```bash
-# Finally run the following command
-python app.py
-```
-
-Now,
-```bash
-open up localhost:
-```
-
-
-### Techstack Used:
-
-- Python
-- LangChain
-- Flask
-- GPT
-- Pinecone
-
-
-
-# AWS-CICD-Deployment
-
-## 1. Login to AWS console.
-
-## 2. Create IAM user for deployment
-
-	#with specific access
-
-	1. EC2 access : It is virtual machine
-
-	2. ECR: Elastic Container registry to save your docker image in aws
-
-
-	#Description: About the deployment
-
-	1. Build docker image of the source code
-
-	2. Push your docker image to ECR
-
-	3. Launch Your EC2 
-
-	4. Pull Your image from ECR in EC2
-
-	5. Lauch your docker image in EC2
-
-	#Policy:
-
-	1. AmazonEC2ContainerRegistryFullAccess
-
-	2. AmazonEC2FullAccess
-
-	
-## 3. Create ECR repo to store/save docker image
-    - Save the URI: 315865595366.dkr.ecr.us-east-1.amazonaws.com/medicalbot
-
-	
-## 4. Create EC2 machine (Ubuntu) 
-
-## 5. Open EC2 and Install docker in EC2 Machine:
-	
-	
-	#optinal
-
-	sudo apt-get update -y
-
-	sudo apt-get upgrade
-	
-	#required
-
-	curl -fsSL https://get.docker.com -o get-docker.sh
-
-	sudo sh get-docker.sh
-
-	sudo usermod -aG docker ubuntu
-
-	newgrp docker
-	
-# 6. Configure EC2 as self-hosted runner:
-    setting>actions>runner>new self hosted runner> choose os> then run command one by one
-
-
-# 7. Setup github secrets:
-
-   - AWS_ACCESS_KEY_ID
-   - AWS_SECRET_ACCESS_KEY
-   - AWS_DEFAULT_REGION
-   - ECR_REPO
-   - PINECONE_API_KEY
-   - OPENAI_API_KEY
+git clone <your-repository-url>
+cd <your-project-folder>
